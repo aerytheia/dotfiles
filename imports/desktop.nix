@@ -1,50 +1,53 @@
 { pkgs, inputs, ... }: let 
-    # https://github.com/NixOS/nixpkgs/blob/nixos-26.05/pkgs/by-name/ju/julia-mono/package.nix#L27
-    # https://github.com/NixOS/nixpkgs/blob/nixos-26.05/pkgs/data/fonts/nerd-fonts/default.nix
-    nerd-fonts-julia-mono = pkgs.stdenvNoCC.mkDerivation (finalAttrs: {
-        pname = "nerd-fonts-julia-mono";
-        version = "v0.63.2";
+    commit-mono-me = pkgs.stdenvNoCC.mkDerivation (finalAttrs: {
+        pname = "commit-mono-me";
+        version = "1.143";
 
-        src = pkgs.fetchzip {
-            url = "https://github.com/mietzen/juliamono-nerd-font/releases/download/${finalAttrs.version}/fonts.zip";
-            stripRoot = false;
-            hash = "sha256-3XEGDCfrZUbOawjSXgXGiJYMbd/4s8SYVEWH958hrCA=";
+        src = pkgs.fetchFromGitHub {
+            owner = "eigilnikolajsen";
+            repo = "commit-mono";
+            rev = "v${finalAttrs.version}";
+            hash = "sha256-FTN/kJgkCEeaPzbgKcXcR+mlUDO1/Rn7agD7oyWVeaM=";
         };
 
         installPhase = ''
             runHook preInstall
 
             mkdir -p $out/share/fonts/truetype/NerdFonts/JuliaMono
+            
             mv *.ttf $out/share/fonts/truetype/NerdFonts/JuliaMono
 
             runHook postInstall
-        '';        
+        '';
     });
 in  {
     services.displayManager.ly.enable = true;
-    programs.sway = {
-        enable = true;
-        wrapperFeatures.gtk = true;
-        package = pkgs.swayfx;
-        extraPackages = with pkgs; [ swayidle swaylock wmenu ];
+
+    # nix cache
+    nix.settings = {
+        substituters = ["https://hyprland.cachix.org"];
+        trusted-public-keys = ["hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc="];
     };
 
+    programs.hyprland = {
+        enable = true;
+        package = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland;
+        portalPackage = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.xdg-desktop-portal-hyprland;
+    };
+
+    services.gvfs.enable = true;
     security.polkit.enable = true;
     # maybe will get a different keyring
     services.gnome.gnome-keyring.enable = true;
     # probably need a portal too
     xdg.portal = {
         enable = true;
-        wlr.enable = true;
         extraPortals = with pkgs; [
             xdg-desktop-portal-gtk
-            xdg-desktop-portal-wlr
         ];
 
         config.common = {
             default = [ "gtk" ];
-            "org.freedesktop.impl.portal.ScreenCast" = [ "wlr" ];
-            "org.freedesktop.impl.portal.Screenshot" = [ "wlr" ];
             "org.freedesktop.impl.portal.Secret" = [
                 "gnome-keyring"
             ];            
@@ -74,15 +77,28 @@ in  {
         pkgs.gnome-themes-extra
         pkgs.qt6Packages.qt6ct
         pkgs.qt6Packages.qtstyleplugin-kvantum
+
+        pkgs.kdePackages.qtsvg
+        pkgs.kdePackages.kio # needed since 25.11
+        pkgs.kdePackages.kio-fuse #to mount remote filesystems via FUSE
+        pkgs.kdePackages.kio-extras #extra protocols support (sftp, fish and more)
+        
+        pkgs.kdePackages.dolphin
     ];
+    
+    environment.etc."xdg/menus/applications.menu".source = "${pkgs.kdePackages.plasma-workspace}/etc/xdg/menus/plasma-applications.menu";    
 
     fonts.fontconfig.enable = true;
     fonts.packages = with pkgs; [
-        nerd-fonts-julia-mono
+        nerd-fonts.symbols-only
+        commit-mono
+        
         inter
         noto-fonts
         noto-fonts-color-emoji
     ];
+
+    
 
     # idk if i need this
     # programs.nix-ld = {

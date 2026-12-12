@@ -1,11 +1,6 @@
 { pkgs, inputs, config, ... }: let
     spicePkgs = inputs.spicetify-nix.legacyPackages.${pkgs.system};
 
-    isabellePkgs = import inputs.nixpkgs-isabelle {
-        system = pkgs.stdenv.hostPlatform.system;
-        config.allowUnfree = true;
-    };
-
     browser = pkgs.librewolf.override {
         extraPrefs = ''
             lockPref("widget.use-xdg-desktop-portal.file-picker", 1);
@@ -113,23 +108,7 @@
                 "PreventInstalls" = true;
             };
         };
-    };      
-
-
-    otter-launcher = pkgs.rustPlatform.buildRustPackage (finalAttrs: {
-        pname = "otter-launcher";
-        version = "v0.8.2";
-
-        src = pkgs.fetchFromGitHub {
-            owner = "kuokuo123";
-            repo = "otter-launcher";
-            tag = finalAttrs.version;
-            hash = "sha256-UfBTQMR/vZ3XQJRX5XwIP+nMcB5qLQo0pBR1jvavmqg=";
-        };
-
-        cargoHash = "sha256-SlwIGNNUS64efRBAf3xrg7If6mn/ZGgeeBaNwut30Q4=";
-    });
-
+    };
 in {
     users.users.ethan = {
         shell = pkgs.zsh;
@@ -180,11 +159,10 @@ in {
             
             alacritty
             fuzzel
+            rofi
             fsel
-            otter-launcher
             fastfetch
             git
-            kdePackages.dolphin
             aria2
             nixd
             nixfmt
@@ -196,6 +174,7 @@ in {
                 vscode = vscodium;
                 vscodeExtensions = with vscode-extensions; [
                     jnoortheen.nix-ide
+                    rocq-prover.vsrocq
                 ];
             })
 
@@ -209,7 +188,8 @@ in {
                 ];
             })
 
-            isabellePkgs.isabelle        
+            rocqPackages.vsrocq-language-server
+            rocq-core     
         ];
 
         environment.sessionVariables = {

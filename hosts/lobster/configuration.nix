@@ -1,4 +1,6 @@
-{ pkgs, config, ... }: {
+{ pkgs, inputs, config, ... }: let
+    pkgs-unstable = inputs.hyprland.inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+in {
     imports = [
         ./hardware-configuration.nix
         ../../imports/audio.nix
@@ -41,12 +43,14 @@
 
         graphics = {
             enable = true;
+            package = pkgs-unstable.mesa;
+            
             enable32Bit = true;
+            package32 = pkgs-unstable.pkgsi686Linux.mesa;
             extraPackages = with pkgs; [
                 nvidia-vaapi-driver
                 libva-vdpau-driver
                 libvdpau-va-gl
-                mesa
                 egl-wayland
                 vulkan-loader
                 vulkan-validation-layers

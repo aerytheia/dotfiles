@@ -7,6 +7,8 @@
         pulseaudio
         pamixer
         pavucontrol
+
+        easyeffects
     ];
 
     services.pipewire = {

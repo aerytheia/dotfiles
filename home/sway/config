@@ -182,4 +182,4 @@ bar {
     swaybar_command waybar
 }
 
-include @sysconfdir@/sway/config.d/*
+include /etc/sway/config.d/nixos.conf
