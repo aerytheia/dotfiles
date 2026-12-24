@@ -13,13 +13,11 @@
     networking = {
         bridges.br0.interfaces = [ "eno2" ];
         useDHCP = false;
-        interfaces."br0" = {
-            useDHCP = true;
-            ipv4.addresses = [{
-                address = "192.168.0.4";
-                prefixLength = 24;
-            }];
-        };
+        interfaces."br0".useDHCP = true;
+        interfaces."br0".ipv4.addresses = [{
+            address = "192.168.0.4";
+            prefixLength = 24;
+        }];
 
         defaultGateway = "192.168.0.1";
         nameservers = [ "192.168.0.1" ];
@@ -29,11 +27,22 @@
         privateNetwork = true;
         hostBridge = "br0";
         localAddress = "192.168.0.49/24";
-        config = {
+        config = { config, pkgs, ... }: {
+            services.caddy = {
+                enable = true;
+                virtualHosts."localhost".extraConfig = ''
+                    tls internal
+                    respond "Hello, world!"
+                '';           
+            };
 
+
+            networking.defaultGateway = "192.168.0.1";
+            networking.nameservers = [ "192.168.0.1" ];
+
+            system.stateVersion = "27.05";            
         };
     };
-
 
     environment.systemPackages = with pkgs; [ git ];
 
@@ -42,13 +51,9 @@
         extraGroups = [
             "networkmanager"
             "wheel"
-            "incus-admin"
         ];
         initialPassword = "changeME";
     };
-
-    
-
 
     networking.hostName = "mazarine";
     system.stateVersion = "27.05";
