@@ -188,7 +188,6 @@ in {
                 ];
             })
 
-            rocqPackages.vsrocq-language-server
             rocq-core     
         ];
 
@@ -199,7 +198,6 @@ in {
         };
         
         xdg.config.files = {
-            "kanshi/config".source = ../home/kanshi/config;
             "sway/config".source = ../home/sway/config;
             "swayosd/config.toml".source = ../home/swayosd/config.toml;
             "swayosd/style.css".source = ../home/swayosd/style.css;
