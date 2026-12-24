@@ -10,7 +10,30 @@
     boot.loader.systemd-boot.enable = true;
     boot.loader.efi.canTouchEfiVariables = true;
 
-    virtualisation.incus.enable = true;
+    networking = {
+        bridges.br0.interfaces = [ "eno2" ];
+        useDHCP = false;
+        interfaces."br0" = {
+            useDHCP = true;
+            ipv4.addresses = [{
+                address = "192.168.0.4";
+                prefixLength = 24;
+            }];
+        };
+
+        defaultGateway = "192.168.0.1";
+        nameservers = [ "192.168.0.1" ];
+    };
+
+    containers.caddy = {
+        privateNetwork = true;
+        hostBridge = "br0";
+        localAddress = "192.168.0.49/24";
+        config = {
+
+        };
+    };
+
 
     environment.systemPackages = with pkgs; [ git ];
 
@@ -23,6 +46,9 @@
         ];
         initialPassword = "changeME";
     };
+
+    
+
 
     networking.hostName = "mazarine";
     system.stateVersion = "27.05";
