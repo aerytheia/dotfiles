@@ -30,6 +30,11 @@
         ];
     };
 
+    services.openssh = {
+        enable = true;
+        settings.PasswordAuthentication = true;
+    };    
+
     environment.systemPackages = with pkgs; [ git ];
 
     users.users.ethan = {
